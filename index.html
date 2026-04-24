@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 8 English Assessment - Flashcards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Futuristic Academic Theme Variables */
+        :root {
+            --primary-blue: #0033aa;
+            --neon-blue: #00e5ff;
+            --neon-white: #e6ffff;
+            --dark-blue: #050a1f;
+            --glass-bg: rgba(10, 20, 50, 0.65);
+            --glass-border: rgba(0, 229, 255, 0.3);
+            --correct-green: #00ff88;
+            --review-red: #ff3366;
+        }
+
+        /* Strict Enforcement of Times New Roman */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: var(--dark-blue);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 51, 170, 0.4), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 229, 255, 0.15), transparent 25%);
+            color: var(--neon-white);
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Futuristic Glass Panels */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(0, 229, 255, 0.05);
+            position: relative;
+        }
+
+        .clip-edges {
+            clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+        }
+
+        /* Top Header Timer */
+        header {
+            border-bottom: 2px solid var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+        }
+        
+        .timer-glow {
+            text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--primary-blue);
+        }
+        
+        .timer-warning {
+            color: var(--review-red);
+            text-shadow: 0 0 10px var(--review-red);
+        }
+
+        /* Flashcard 3D Flip Mechanics */
+        .flashcard-container {
+            perspective: 1000px;
+            width: 100%;
+            max-width: 600px;
+            height: 400px;
+            margin: 0 auto;
+            cursor: pointer;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped {
+            transform: rotateX(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 12px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(240,248,255,0.9));
+            color: var(--dark-blue);
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.2);
+        }
+
+        .card-back {
+            transform: rotateX(180deg);
+            background: linear-gradient(145deg, rgba(240,250,255,0.95), rgba(220,240,255,0.9));
+        }
+
+        /* Category Badge */
+        .category-badge {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark-blue);
+            color: var(--neon-blue);
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border: 1px solid var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+
+        /* Buttons */
+        .btn-futuristic {
+            font-family: 'Times New Roman', Times, serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-futuristic:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        /* Dynamic Donut Chart */
+        .donut-chart-container {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--correct-green) var(--fill-deg, 0deg), var(--glass-border) 0deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .donut-inner {
+            width: 90px;
+            height: 90px;
+            background: var(--dark-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        /* Custom Table */
+        .academic-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .academic-table th {
+            border-bottom: 2px solid var(--neon-blue);
+            padding: 8px;
+            text-align: left;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            color: var(--neon-blue);
+        }
+
+        .academic-table td {
+            padding: 8px;
+            border-bottom: 1px solid rgba(0, 229, 255, 0.1);
+            font-size: 0.9rem;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-blue); 
+            border-radius: 10px;
+        }
+
+        /* Modals / Screens */
+        #reportScreen {
+            display: none;
+            backdrop-filter: blur(20px);
+            background: rgba(5, 10, 31, 0.9);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header class="glass-panel flex justify-between items-center px-8 py-4 z-10">
+        <div>
+            <h1 class="text-2xl font-bold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-cyan-400 uppercase">
+                English Assessor
+            </h1>
+            <p class="text-xs text-blue-200 tracking-widest uppercase">Grade 8 | Env. & School Projects</p>
+        </div>
+        <div class="text-center">
+            <div class="text-[0.65rem] uppercase tracking-[0.2em] text-cyan-500 mb-1">Time Remaining</div>
+            <div id="timerDisplay" class="text-4xl font-bold timer-glow tracking-wider">15:00</div>
+        </div>
+        <div class="text-right">
+            <div class="text-[0.65rem] uppercase tracking-[0.2em] text-cyan-500 mb-1">Progress</div>
+            <div class="text-2xl font-bold text-white"><span id="currentCardNum">1</span> / 40</div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex overflow-hidden p-6 gap-6 max-w-[1600px] mx-auto w-full">
+        
+        <!-- Left Side: Flashcard UI -->
+        <section class="flex-[3] flex flex-col justify-center items-center relative">
+            <div class="w-full text-center mb-4 text-blue-300 text-sm italic">
+                Press <kbd class="px-2 py-1 bg-white/10 rounded border border-white/20">Space</kbd> to flip, 
+                <kbd class="px-2 py-1 bg-white/10 rounded border border-white/20">←</kbd> Need Review, 
+                <kbd class="px-2 py-1 bg-white/10 rounded border border-white/20">→</kbd> Got It
+            </div>
+
+            <!-- The Card -->
+            <div class="flashcard-container" id="flashcardContainer" onclick="toggleFlip()">
+                <div class="flashcard" id="flashcard">
+                    <!-- Front -->
+                    <div class="card-face clip-edges">
+                        <div class="category-badge" id="cardCategory">Category</div>
+                        <h2 class="text-5xl font-bold text-[#0033aa] mb-2" id="cardFrontText">Word</h2>
+                        <p class="text-gray-500 italic text-sm mt-4">Click to reveal definition</p>
+                    </div>
+                    <!-- Back -->
+                    <div class="card-back clip-edges">
+                        <div class="category-badge border-blue-400 text-blue-600 bg-white" id="cardCategoryBack">Category</div>
+                        <div class="w-full mt-6">
+                            <h3 class="text-xl font-bold text-gray-800 border-b border-gray-300 pb-2 mb-4">Definition</h3>
+                            <p class="text-2xl text-[#0033aa] leading-snug mb-6" id="cardBackDef">Definition goes here</p>
+                            
+                            <h3 class="text-xl font-bold text-gray-800 border-b border-gray-300 pb-2 mb-4">Example</h3>
+                            <p class="text-xl italic text-gray-600 border-l-4 border-[#00e5ff] pl-4 text-left" id="cardBackEx">Example sentence goes here.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex gap-8 mt-10 opacity-50 pointer-events-none transition-opacity duration-300" id="controls">
+                <button onclick="markCard(false, event)" class="btn-futuristic bg-transparent border-2 border-[#ff3366] text-[#ff3366] px-8 py-3 rounded clip-edges hover:bg-[#ff3366] hover:text-white flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    Need Review
+                </button>
+                <button onclick="markCard(true, event)" class="btn-futuristic bg-transparent border-2 border-[#00ff88] text-[#00ff88] px-8 py-3 rounded clip-edges hover:bg-[#00ff88] hover:text-[#050a1f] flex items-center">
+                    Got It
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- Right Side: Dashboard -->
+        <aside class="flex-[1.5] glass-panel clip-edges p-6 flex flex-col min-w-[350px]">
+            <h2 class="text-xl font-bold text-cyan-400 mb-6 uppercase tracking-widest border-b border-cyan-400/30 pb-2">Session Intel</h2>
+            
+            <!-- Graph Area -->
+            <div class="flex items-center gap-6 mb-8 bg-black/20 p-4 rounded border border-white/5">
+                <div class="donut-chart-container" id="masteryChart">
+                    <div class="donut-inner text-center">
+                        <span class="text-2xl font-bold text-white" id="masteryPercent">0%</span>
+                        <span class="text-[0.6rem] uppercase tracking-wider text-cyan-400">Mastery</span>
+                    </div>
+                </div>
+                <div class="space-y-2 flex-1">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-[#00ff88] flex items-center"><span class="w-2 h-2 bg-[#00ff88] rounded-full mr-2"></span>Got It</span>
+                        <span class="font-bold text-white" id="statGotIt">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-[#ff3366] flex items-center"><span class="w-2 h-2 bg-[#ff3366] rounded-full mr-2"></span>Review</span>
+                        <span class="font-bold text-white" id="statReview">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm border-t border-white/10 pt-2">
+                        <span class="text-gray-400 flex items-center"><span class="w-2 h-2 bg-gray-400 rounded-full mr-2"></span>Remaining</span>
+                        <span class="font-bold text-white" id="statRemaining">40</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Table Area -->
+            <div class="flex-1 overflow-hidden flex flex-col">
+                <h3 class="text-sm font-bold text-white uppercase tracking-widest mb-3">Reviewed Terms Tracker</h3>
+                <div class="overflow-y-auto flex-1 pr-2">
+                    <table class="academic-table w-full text-white/80">
+                        <thead>
+                            <tr>
+                                <th>Term</th>
+                                <th>Category</th>
+                                <th class="text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Rows generated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Final Score Report Overlay -->
+    <div id="reportScreen" class="fixed inset-0 z-50 flex items-center justify-center p-8">
+        <div class="glass-panel max-w-4xl w-full p-10 clip-edges border-t-4 border-t-cyan-400 shadow-2xl relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-cyan-500 rounded-full mix-blend-screen filter blur-[80px] opacity-30"></div>
+            
+            <div class="text-center border-b border-white/20 pb-6 mb-8">
+                <h1 class="text-4xl font-bold text-white uppercase tracking-widest mb-2">Assessment Complete</h1>
+                <p class="text-cyan-400 text-lg italic">Grade 8 English: Environment & School Projects</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-8 mb-8">
+                <div class="bg-black/30 p-6 rounded text-center border border-white/5">
+                    <div class="text-5xl font-bold text-[#00ff88] mb-2" id="finalScore">0%</div>
+                    <div class="text-xs uppercase tracking-widest text-gray-400">Overall Accuracy</div>
+                </div>
+                <div class="bg-black/30 p-6 rounded text-center border border-white/5">
+                    <div class="text-5xl font-bold text-white mb-2" id="finalTime">0:00</div>
+                    <div class="text-xs uppercase tracking-widest text-gray-400">Time Elapsed</div>
+                </div>
+                <div class="bg-black/30 p-6 rounded text-center border border-white/5">
+                    <div class="text-5xl font-bold text-[#ff3366] mb-2" id="finalReviewCount">0</div>
+                    <div class="text-xs uppercase tracking-widest text-gray-400">Terms to Restudy</div>
+                </div>
+            </div>
+
+            <h3 class="text-xl text-cyan-300 font-bold uppercase tracking-widest mb-4">Diagnostic Breakdown</h3>
+            <div class="bg-black/40 p-4 rounded max-h-48 overflow-y-auto mb-8 border border-white/10">
+                <table class="academic-table w-full">
+                    <thead>
+                        <tr>
+                            <th>Category focus</th>
+                            <th>Mastered</th>
+                            <th>Needs Review</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoryBreakdownBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="text-center">
+                <button onclick="location.reload()" class="btn-futuristic bg-cyan-500 text-[#050a1f] px-10 py-3 rounded clip-edges hover:bg-cyan-400 inline-block">
+                    Restart Session
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data derived from the provided flashcard table
+        const rawData = `
+1	Vocabulary	pollution	(n.) harmful substances added to air/water/land	Air pollution in our city has increased this year.
+2	Vocabulary	recycle	(v.) process used materials to make new products	Our school recycles paper every Friday.
+3	Vocabulary	deforestation	(n.) cutting down large areas of forest	Deforestation destroys animal habitats.
+4	Vocabulary	sustainable	(adj.) able to continue without harming the environment	We need a sustainable plan for waste.
+5	Vocabulary	reduce	(v.) make smaller in amount/size	We should reduce our use of plastic bags.
+6	Vocabulary	reuse	(v.) use something again	Students reuse old bottles as planters.
+7	Vocabulary	conserve	(v.) protect and save for the future	We must conserve water during summer.
+8	Vocabulary	environment	(n.) the natural world around us	The environment suffers from pollution.
+9	Vocabulary	project	(n.) a planned piece of work	Our school project focuses on clean energy.
+10	Vocabulary	waste	(n./v.) unwanted materials; to use carelessly	Don't waste electricity when you leave class.
+11	Vocabulary	litter	(n./v.) rubbish left on the ground; to drop rubbish	Please don't litter in the playground.
+12	Vocabulary	habitat	(n.) the natural home of a plant/animal	Forests are the habitat of many birds.
+13	Word Form	pollute / pollution / polluted / pollutant	verb / noun / adj / noun (agent)	Factories pollute rivers; pollution causes illness.
+14	Word Form	recycle / recycling / recycled / recyclable	verb / noun / adj / adj	Plastic bottles are recyclable.
+15	Word Form	environment / environmental / environmentally	noun / adj / adv	She studies environmental science.
+16	Word Form	sustain / sustainable / sustainability	verb / adj / noun	Sustainability matters for our future.
+17	Word Form	protect / protection / protective / protected	verb / noun / adj / adj	Wear protective gloves when picking up rubbish.
+18	Linker	however	(contrast) introduces opposite idea	We love the park. However, it is always dirty.
+19	Linker	therefore	(result) introduces a consequence	It was raining; therefore, we cancelled the trip.
+20	Linker	whereas	(comparison) contrasts two ideas in one sentence	Tom recycles daily, whereas his brother never does.
+21	Linker	although	(concession) despite the fact that	Although it was cold, we planted trees.
+22	Linker	because	(reason) gives a cause	We reuse bottles because it saves money.
+23	Linker	so	(result) introduces effect	The bin was full, so we emptied it.
+24	Linker	in addition	(addition) adds information	Our school recycles paper. In addition, we compost food.
+25	Linker	for example	(exemplify) introduces an example	Many animals are at risk, for example, pandas.
+26	Linker	on the other hand	(contrast) shows a different view	Plastic is cheap. On the other hand, it harms the sea.
+27	Linker	as a result	(result) shows consequence	We planted 50 trees; as a result, the garden looks green.
+28	Reference	it	(pronoun) refers to a singular thing	The tree is young. It needs water daily.
+29	Reference	they	(pronoun) refers to plural people/things	The students worked hard. They finished by noon.
+30	Reference	this	(demonstrative) refers to a nearby idea/thing	We saved energy. This is our best result yet.
+31	Reference	these	(demonstrative) refers to plural nearby items	Plant these seeds in the school garden.
+32	Reference	such	(referring adjective) refers to things of that kind	Such efforts protect our planet.
+33	Reference	one / ones	(pronoun) replaces a noun previously mentioned	I prefer the green bin to the red one.
+34	Reference	its	(possessive) belonging to it	Every tree has its own value.
+35	Reference	their	(possessive) belonging to them	Students planted trees in their schoolyard.
+36	PET Term	gapped text	(n.) a reading task where sentences are removed and must be replaced	PET Reading Part 4 is a gapped text task.
+37	PET Term	cohesion	(n.) how sentences link together logically	Good cohesion uses linkers and pronouns.
+38	PET Term	reference word	(n.) a word (pronoun/article) that points to something earlier	It' is a reference word for the tree.
+39	PET Term	linker	(n.) a word that joins ideas (however, therefore)	Use linkers to show contrast or result.
+40	PET Term	inference	(n.) a conclusion based on evidence	We inferred the writer's opinion from the tone.`;
+
+        // Parse Data
+        const cards = rawData.trim().split('\n').map(line => {
+            const parts = line.split('\t');
+            return {
+                id: parseInt(parts[0]),
+                category: parts[1],
+                front: parts[2],
+                def: parts[3],
+                ex: parts[4]
+            };
+        });
+
+        // App State
+        let currentIndex = 0;
+        let isFlipped = false;
+        let stats = {
+            gotIt: 0,
+            review: 0,
+            remaining: cards.length,
+            history: [] // {term, cat, status}
+        };
+        let isSessionOver = false;
+
+        // Timer State (15 mins = 900 seconds)
+        const TOTAL_SECONDS = 900;
+        let timeRemaining = TOTAL_SECONDS;
+        let timerInterval;
+
+        // DOM Elements
+        const elCard = document.getElementById('flashcard');
+        const elControls = document.getElementById('controls');
+        
+        // Init
+        function initApp() {
+            shuffleArray(cards);
+            loadCard(currentIndex);
+            startTimer();
+            updateDashboard();
+        }
+
+        // Shuffle utility
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function loadCard(index) {
+            if (index >= cards.length) {
+                endSession();
+                return;
+            }
+
+            const card = cards[index];
+            document.getElementById('currentCardNum').textContent = index + 1;
+            
+            document.getElementById('cardCategory').textContent = card.category;
+            document.getElementById('cardCategoryBack').textContent = card.category;
+            
+            // Adjust font size for long words (like Word Forms)
+            const frontEl = document.getElementById('cardFrontText');
+            frontEl.textContent = card.front;
+            if(card.front.length > 25) {
+                frontEl.className = "text-3xl font-bold text-[#0033aa] mb-2";
+            } else {
+                frontEl.className = "text-5xl font-bold text-[#0033aa] mb-2";
+            }
+
+            document.getElementById('cardBackDef').textContent = card.def;
+            document.getElementById('cardBackEx').textContent = card.ex;
+
+            // Reset state
+            isFlipped = false;
+            elCard.classList.remove('flipped');
+            elControls.classList.add('opacity-50', 'pointer-events-none');
+        }
+
+        function toggleFlip() {
+            if (isSessionOver) return;
+            isFlipped = !isFlipped;
+            elCard.classList.toggle('flipped');
+            
+            if (isFlipped) {
+                elControls.classList.remove('opacity-50', 'pointer-events-none');
+            } else {
+                elControls.classList.add('opacity-50', 'pointer-events-none');
+            }
+        }
+
+        function markCard(isKnown, event) {
+            if(event) event.stopPropagation(); // prevent flipping again
+            if(!isFlipped || isSessionOver) return;
+
+            const card = cards[currentIndex];
+            
+            stats.history.unshift({
+                term: card.front.substring(0, 20) + (card.front.length>20?"...":""),
+                cat: card.category,
+                status: isKnown ? 'gotIt' : 'review'
+            });
+
+            if (isKnown) stats.gotIt++; else stats.review++;
+            stats.remaining--;
+
+            updateDashboard();
+
+            currentIndex++;
+            loadCard(currentIndex);
+        }
+
+        // Dashboard & Graphics updating
+        function updateDashboard() {
+            document.getElementById('statGotIt').textContent = stats.gotIt;
+            document.getElementById('statReview').textContent = stats.review;
+            document.getElementById('statRemaining').textContent = stats.remaining;
+
+            const answered = stats.gotIt + stats.review;
+            const percent = answered === 0 ? 0 : Math.round((stats.gotIt / answered) * 100);
+            
+            // Update Donut Chart
+            document.getElementById('masteryPercent').textContent = percent + '%';
+            const deg = (percent / 100) * 360;
+            document.getElementById('masteryChart').style.setProperty('--fill-deg', `${deg}deg`);
+
+            // Change Donut Color based on performance
+            let chartColor = 'var(--correct-green)';
+            if(percent < 50 && answered > 0) chartColor = 'var(--review-red)';
+            else if(percent < 80 && answered > 0) chartColor = '#ffcc00';
+            document.getElementById('masteryChart').style.setProperty('--correct-green', chartColor);
+
+            // Update Table
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = '';
+            stats.history.forEach(item => {
+                const statusHtml = item.status === 'gotIt' 
+                    ? `<span class="px-2 py-1 rounded bg-[#00ff88]/20 text-[#00ff88] text-xs">Got It</span>` 
+                    : `<span class="px-2 py-1 rounded bg-[#ff3366]/20 text-[#ff3366] text-xs">Review</span>`;
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="font-bold">${item.term}</td>
+                        <td class="text-gray-400 text-xs">${item.cat}</td>
+                        <td class="text-right">${statusHtml}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Timer Logic
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                const m = Math.floor(timeRemaining / 60);
+                const s = timeRemaining % 60;
+                const display = document.getElementById('timerDisplay');
+                
+                display.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+
+                if(timeRemaining <= 60) {
+                    display.classList.add('timer-warning');
+                    display.classList.remove('timer-glow');
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    endSession();
+                }
+            }, 1000);
+        }
+
+        function endSession() {
+            isSessionOver = true;
+            clearInterval(timerInterval);
+            
+            const timeElapsed = TOTAL_SECONDS - (timeRemaining > 0 ? timeRemaining : 0);
+            const m = Math.floor(timeElapsed / 60);
+            const s = timeElapsed % 60;
+
+            const answered = stats.gotIt + stats.review;
+            const finalScore = answered === 0 ? 0 : Math.round((stats.gotIt / answered) * 100);
+
+            document.getElementById('finalScore').textContent = finalScore + '%';
+            document.getElementById('finalScore').style.color = finalScore >= 70 ? '#00ff88' : '#ffcc00';
+            document.getElementById('finalTime').textContent = `${m}m ${s}s`;
+            document.getElementById('finalReviewCount').textContent = stats.review;
+
+            // Generate Diagnostic Breakdown
+            const breakdown = {};
+            stats.history.forEach(item => {
+                if(!breakdown[item.cat]) breakdown[item.cat] = { gotIt: 0, review: 0 };
+                breakdown[item.cat][item.status]++;
+            });
+
+            const breakdownBody = document.getElementById('categoryBreakdownBody');
+            breakdownBody.innerHTML = '';
+            for(const [cat, data] of Object.entries(breakdown)) {
+                breakdownBody.innerHTML += `
+                    <tr>
+                        <td class="font-bold text-white">${cat}</td>
+                        <td class="text-[#00ff88]">${data.gotIt}</td>
+                        <td class="text-[#ff3366]">${data.review}</td>
+                    </tr>
+                `;
+            }
+
+            document.getElementById('reportScreen').style.display = 'flex';
+        }
+
+        // Keyboard Accessibility
+        document.addEventListener('keydown', (e) => {
+            if (isSessionOver) return;
+            
+            if (e.code === 'Space') {
+                e.preventDefault(); // stop scrolling
+                toggleFlip();
+            } else if (e.code === 'ArrowLeft' && isFlipped) {
+                markCard(false, null);
+            } else if (e.code === 'ArrowRight' && isFlipped) {
+                markCard(true, null);
+            }
+        });
+
+        // Run
+        window.onload = initApp;
+
+    </script>
+</body>
+</html>
